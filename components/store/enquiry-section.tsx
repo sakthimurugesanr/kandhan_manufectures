@@ -7,8 +7,14 @@ import { FaWhatsapp } from 'react-icons/fa6';
 import { FiArrowRight, FiPhone, FiMessageCircle } from 'react-icons/fi';
 import { categories } from '@/lib/store-data';
 import { contact } from '@/lib/contact';
+import { useStore } from './store-provider';
 
 export function EnquirySection() {
+  const { styleRequest } = useStore();
+  return <EnquiryForm key={styleRequest?.id ?? 0} styleName={styleRequest?.name} />;
+}
+
+function EnquiryForm({ styleName }: { styleName?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'saved'>('idle');
   const [error, setError] = useState('');
 
@@ -62,7 +68,9 @@ export function EnquirySection() {
               <MenuItem value="Other">Other</MenuItem>
             </TextField>
             <TextField name="quantity" label="Estimated quantity" type="number" defaultValue="1" required fullWidth slotProps={{ htmlInput: { min: 1, max: 100000 } }} />
-            <TextField name="details" label="Your requirements" multiline minRows={4} required fullWidth placeholder="Fabric, GSM, sizes, colours, logo or delivery needs" slotProps={{ htmlInput: { maxLength: 2000 } }} />
+            <TextField name="details" label="Your requirements" multiline minRows={4} required fullWidth
+              defaultValue={styleName ? 'I would like to discuss the ' + styleName + ' style.' : ''}
+              placeholder="Fabric, GSM, sizes, colours, logo or delivery needs" slotProps={{ htmlInput: { maxLength: 2000 } }} />
             {error && <p role="alert" className="checkout-error">{error}</p>}
             <button className="primary-button" disabled={status === 'sending'} type="submit">{status === 'sending' ? 'Sending…' : 'Send request'} <FiArrowRight /></button>
           </form>}

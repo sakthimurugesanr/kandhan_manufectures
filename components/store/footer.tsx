@@ -21,6 +21,7 @@ export function Footer() {
           <div className="footer-links">
             <h2>Explore</h2>
             {categories.map((category) => <button key={category.name} onClick={() => browse(category.name)}>{category.name}</button>)}
+            <Link href="/#fabrics">Fabric options</Link>
           </div>
           <div className="footer-contact">
             <h2>Contact Kandhan</h2>

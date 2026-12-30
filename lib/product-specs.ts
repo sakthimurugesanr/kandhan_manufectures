@@ -11,17 +11,19 @@ export type ProductSpec = {
 };
 
 const descriptions: Record<string, string> = {
-  'red-hoodie': 'A warm pullover hoodie with a roomy front pocket and adjustable hood, designed for layering on cooler days.',
-  'blue-round': 'A versatile crew-neck tee with short sleeves and a clean silhouette for everyday wear.',
-  'blue-polo': 'A collared short-sleeve polo with a button placket for a neat, comfortable finish.',
-  'black-trouser': 'A full-length black bottom designed for a clean everyday silhouette and comfortable movement.',
-  'black-track': 'A tapered pair of track pants designed for active wear and easy movement.',
-  'green-oversized': 'A relaxed T-shirt with a roomy cut and dropped-shoulder styling for a contemporary streetwear look.',
-  'school-set': 'A coordinated school uniform set designed for daily wear, with a structured shirt and matching school bottoms.',
-  'blue-jersey': 'A football-style jersey with a bold team look, made for training, match days and custom team printing.',
-  'burgundy-tee': 'A deep burgundy crew-neck tee with a simple short-sleeve cut for easy everyday styling.',
-  'purple-tee': 'A purple round-neck tee with a clean finish and a comfortable everyday cut.',
-  'junior-jersey': 'A junior sports uniform set with a coordinated jersey and shorts for team activities.',
+  'grey-hoodie': 'A grey pullover hoodie with a drawstring hood, ribbed cuffs and a front pouch pocket.',
+  'pink-hoodie': 'A dusty pink pullover hoodie with a drawstring hood and front pouch pocket.',
+  'black-tee': 'A plain black short-sleeve tee with a round neckline for everyday layering.',
+  'navy-tee': 'A navy short-sleeve crew-neck tee with a clean, solid-colour finish.',
+  'blue-polo': 'A royal blue short-sleeve polo with a structured collar and button placket.',
+  'burgundy-polo': 'A burgundy short-sleeve polo with a collared neckline and button placket.',
+  'black-track': 'Black tapered track pants with a drawstring waistband and contrasting side stripes.',
+  'graphic-tee': 'A black short-sleeve crew-neck tee featuring a motorsport-inspired front graphic.',
+  'cream-long-sleeve': 'A cream long-sleeve top with a round neckline and a solid-colour finish.',
+  'olive-long-sleeve': 'An olive green long-sleeve crew-neck top for casual layering.',
+  'pink-sleeveless': 'A pale pink sleeveless top with a rounded neckline and a clean finish.',
+  'school-set': 'A coordinated school set with a navy vest, white collared shirt, tie and navy trousers.',
+  'junior-jersey': 'A blue long-sleeve sports jersey with contrasting white side panels. Junior sizing is proposed for this collection.',
 };
 
 const specifications: Record<Category, Omit<ProductSpec, 'chart' | 'measurement'> & {
@@ -35,6 +37,9 @@ const specifications: Record<Category, Omit<ProductSpec, 'chart' | 'measurement'
   'Oversized T-Shirts': { fabric: 'Heavyweight cotton jersey', gsm: '220–260 GSM', fit: 'Oversized', construction: 'Dropped shoulders and ribbed neckline', measurement: 'chest', ease: 18, length: 70 },
   'School Uniforms': { fabric: 'Poly-cotton woven blend', gsm: '160–200 GSM', fit: 'School regular', construction: 'Collared shirt and coordinated uniform bottoms', measurement: 'chest', ease: 8, length: 45 },
   Jerseys: { fabric: 'Performance polyester knit', gsm: '130–160 GSM', fit: 'Athletic regular', construction: 'Sport neckline and print-ready front and back', measurement: 'chest', ease: 10, length: 66 },
+  'Long Sleeve': { fabric: 'To be confirmed', gsm: 'To be confirmed', fit: 'Regular', construction: 'Round neckline and full-length sleeves', measurement: 'chest', ease: 8, length: 68 },
+  'Sleeveless T-Shirts': { fabric: 'To be confirmed', gsm: 'To be confirmed', fit: 'Regular', construction: 'Sleeveless armholes and round neckline', measurement: 'chest', ease: 8, length: 64 },
+  'Graphic T-Shirts': { fabric: 'To be confirmed', gsm: 'To be confirmed', fit: 'Regular', construction: 'Short sleeves, crew neck and front graphic', measurement: 'chest', ease: 8, length: 66 },
 };
 
 const relatedCategories: Record<Category, Category[]> = {
@@ -46,6 +51,9 @@ const relatedCategories: Record<Category, Category[]> = {
   'Oversized T-Shirts': ['Hoodies', 'Round Neck', 'Track Pants'],
   'School Uniforms': ['Polo T-Shirts', 'Trousers', 'Jerseys'],
   Jerseys: ['Track Pants', 'School Uniforms', 'Polo T-Shirts'],
+  'Long Sleeve': ['Round Neck', 'Hoodies', 'Polo T-Shirts'],
+  'Sleeveless T-Shirts': ['Round Neck', 'Graphic T-Shirts', 'Long Sleeve'],
+  'Graphic T-Shirts': ['Round Neck', 'Hoodies', 'Long Sleeve'],
 };
 
 export function getRelatedProducts(product: Product, catalog: Product[]) {
@@ -56,7 +64,8 @@ export function getRelatedProducts(product: Product, catalog: Product[]) {
       const index = ranked.indexOf(category);
       return index < 0 ? ranked.length : index;
     };
-    return rank(a.category) - rank(b.category);
+    const audienceRank = (item: Product) => item.audience.some((audience) => product.audience.includes(audience)) ? 0 : 1;
+    return audienceRank(a) - audienceRank(b) || rank(a.category) - rank(b.category);
   }).slice(0, 4);
 }
 
@@ -77,5 +86,8 @@ export function getProductSpec(product: Product): ProductSpec & { description: s
     const baseLength = isJunior && product.category === 'Jerseys' ? 43 : spec.length;
     return { size, min, max, garmentWidth: max + spec.ease, length: baseLength + index * (isJunior ? 3 : 2) };
   });
-  return { fabric: spec.fabric, gsm: spec.gsm, fit: spec.fit, construction: spec.construction, measurement: spec.measurement, chart, description: descriptions[product.id] || `${product.name} from our clothing collection.` };
+  const construction = product.id === 'school-set' ? 'School vest, collared shirt, tie and trousers'
+    : product.id === 'junior-jersey' ? 'Long sleeves and contrasting side panels'
+    : spec.construction;
+  return { fabric: 'Confirm with team', gsm: 'GSM on request', fit: spec.fit, construction, measurement: spec.measurement, chart, description: descriptions[product.id] || `${product.name} from our clothing collection.` };
 }

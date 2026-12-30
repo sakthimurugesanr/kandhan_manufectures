@@ -670,6 +670,14 @@ button.round-button:hover, .category-card:hover .round-button { background: var(
 .bulk-order-form .MuiOutlinedInput-root { background: #fff; }
 .bulk-order-form .MuiInputLabel-root { color: #535158; }
 
+/* Keep the complete garment visible in the catalog's hanger photographs. */
+.product-photo, .category-photo, .detail-main-image { background: #f8f8f8; }
+.product-photo .cover-image, .category-photo .cover-image, .detail-main-image img {
+  object-fit: contain;
+  object-position: center;
+}
+.product-page .detail-main-image img { object-fit: contain; object-position: center; }
+
 @media (max-width: 760px) {
   #arrivals .section-heading { flex-wrap: nowrap; align-items: center; gap: 8px; }
   #arrivals .section-heading > div { min-width: 0; }

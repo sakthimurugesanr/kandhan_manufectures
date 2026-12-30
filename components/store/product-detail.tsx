@@ -27,7 +27,7 @@ export function ProductDetail({ product, spec }: { product: Product; spec: Produ
       <div className="product-detail-grid">
         <div className="detail-main-image"><Image src={product.image} alt={product.alt} fill priority sizes="(max-width: 760px) 100vw, 50vw" /></div>
         <div className="detail-purchase">
-          <span className="eyebrow"><span className="eyebrow-line" /> {product.category}</span>
+          <span className="eyebrow"><span className="eyebrow-line" /> {product.category} · {product.audience.join(' / ')}</span>
           <h1>{product.name}</h1>
           <p className="detail-price">{formatPrice(product.price)}</p>
           <p className="detail-description">{spec.description}</p>

@@ -1,0 +1,74 @@
+@font-face {
+  font-family: 'Michroma';
+  src: url('/fonts/michroma-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.fabric-ticker {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  padding-block: clamp(18px, 2vw, 28px);
+  font-family: 'Michroma', Arial, sans-serif;
+}
+
+.fabric-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: fabric-ticker-scroll 65s linear infinite;
+}
+
+.fabric-ticker-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(32px, 4vw, 80px);
+  padding-right: clamp(32px, 4vw, 80px);
+  min-width: 100vw;
+  white-space: nowrap;
+}
+
+.fabric-ticker-group span {
+  font-size: clamp(12px, 1.2vw, 18px);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+@keyframes fabric-ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+
+.fabric-ticker.is-paused .fabric-ticker-track {
+  animation-play-state: paused;
+}
+
+.fabric-ticker-toggle {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fabric-ticker-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fabric-ticker-track { width: auto; animation: none; }
+  .fabric-ticker-group:first-child {
+    min-width: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 24px;
+    padding: 0 16px;
+    white-space: normal;
+  }
+  .fabric-ticker-group:nth-child(2), .fabric-ticker-toggle { display: none; }
+}

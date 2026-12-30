@@ -13,6 +13,8 @@ type Store = {
   openProduct: (id: string) => void;
   bulkProductId: string | null;
   openBulkOrder: (id: string) => void;
+  styleRequest: { id: number; name: string } | null;
+  requestStyle: (name: string) => void;
   browse: (category?: Category | null) => void;
   resetBrowse: () => void;
   bag: Record<string, number>;
@@ -28,6 +30,7 @@ const StoreContext = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [bulkProductId, setBulkProductId] = useState<string | null>(null);
+  const [styleRequest, setStyleRequest] = useState<{ id: number; name: string } | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [bag, setBag] = useState<Record<string, number>>({});
@@ -109,6 +112,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPanel('bulk');
   }
 
+  function requestStyle(name: string) {
+    setStyleRequest((previous) => ({ id: (previous?.id ?? 0) + 1, name }));
+    setPanel(null);
+    requestAnimationFrame(() => document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' }));
+  }
+
   async function placeOrder(delivery: DeliveryDetails, requestId: string) {
     const response = await fetch('/api/orders', {
       method: 'POST',
@@ -125,7 +134,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPanel('confirmation');
   }
 
-  return <StoreContext.Provider value={{ panel, setPanel, category, expanded, openProduct, bulkProductId, openBulkOrder, browse, resetBrowse, bag, changeQuantity, favorites, toggleFavorite, order, placeOrder }}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={{ panel, setPanel, category, expanded, openProduct, bulkProductId, openBulkOrder, styleRequest, requestStyle, browse, resetBrowse, bag, changeQuantity, favorites, toggleFavorite, order, placeOrder }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore() {

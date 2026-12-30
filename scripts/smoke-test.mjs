@@ -128,10 +128,43 @@ try {
     await writeFile(process.env.LANDING_SCREENSHOT, Buffer.from(shot.data, 'base64'));
   }
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'mobile overflow');
+  await waitFor(() => evaluate('!!document.querySelector(".tarrow .stage.ready")'), 'Tarrow images');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false });
+    await sleep(200);
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth && getComputedStyle(document.querySelector(".tarrow .app")).position !== "fixed"'), true, 'Tarrow layout at ' + width);
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  if (process.env.TARROW_SCREENSHOT) {
+    await evaluate('document.querySelector(".tarrow").scrollIntoView({ block: "start", behavior: "instant" })');
+    await sleep(500);
+    const shot = await send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(process.env.TARROW_SCREENSHOT, Buffer.from(shot.data, 'base64'));
+  }
+  await clickSelector('.tarrow .add');
+  await waitFor(() => evaluate('document.querySelector(".enquiry-form textarea[name=details]").value.includes("style.")'), 'style enquiry prefill');
+  assert.equal(await evaluate('document.querySelectorAll(".fabric-ticker .sr-only li").length === 19'), true, 'fabric names');
+  assert.equal(await evaluate('document.querySelector(".banner-hero").nextElementSibling.id === "fabrics"'), true, 'ticker below hero');
+  await clickSelector('.fabric-ticker-toggle');
+  assert.equal(await evaluate('!!document.querySelector(".fabric-ticker.is-paused")'), true, 'ticker pauses');
+  await clickSelector('.fabric-ticker-toggle');
+  assert.equal(await evaluate('!document.querySelector(".fabric-ticker.is-paused")'), true, 'ticker resumes');
   assert.equal(await evaluate('!document.querySelector(".banner-stage button, .banner-toolbar, .banner-backdrop")'), true, 'clean banner');
   assert.equal(await evaluate('!!document.querySelector(".banner-art[src]") && !!document.querySelector(".highlights-grid")'), true, 'banner and capabilities');
   assert.equal(await evaluate('(() => { const title = document.querySelector("#arrivals .section-heading h2").getBoundingClientRect(); const button = document.querySelector("#arrivals .arrival-button").getBoundingClientRect(); return button.height >= 44 && Math.abs((title.top + title.bottom) / 2 - (button.top + button.bottom) / 2) < 3; })()'), true, 'mobile arrivals button alignment');
-  assert.equal(await hasText('From request to delivery'), true, 'process section');
+    await clickSelector('#audience-tab-Women');
+    assert.equal(await evaluate('document.querySelector("#audience-tab-Women").getAttribute("aria-selected") === "true" && document.querySelector("#audience-products").textContent.includes("Pink Sleeveless Tee")'), true, 'women collection');
+    await clickSelector('#audience-tab-Kids');
+    assert.equal(await evaluate('document.querySelectorAll("#audience-products .product-card").length === 2 && document.querySelector("#audience-products").textContent.includes("Blue Junior Sports Jersey")'), true, 'kids collection');
+    await clickSelector('#audience-tab-Men');
+    assert.equal(await evaluate('document.querySelector("#audience-products").textContent.includes("Black Track Pants")'), true, 'men collection');
+    assert.equal(await hasText('From request to delivery'), true, 'process section');
+    assert.equal(await evaluate('document.querySelector("#categories").nextElementSibling.id === "fabric-gallery"'), true, 'fabric gallery follows categories');
+    await click('Mesh', '.fabric-gallery-filters button');
+    assert.equal(await evaluate('document.querySelectorAll(".fabric-gallery-card").length === 2 && !!document.querySelector(".fabric-gallery-image img")'), true, 'mesh fabric gallery');
+    await click('All fabrics', '.fabric-gallery-filters button');
+    await click('View all fabrics', '.fabric-gallery-more');
+    assert.equal(await evaluate('document.querySelectorAll(".fabric-gallery-card").length === 17'), true, 'all fabric images');
   assert.equal(await hasText('Frequently asked questions'), true, 'FAQ section');
   await fill('.enquiry-form input[name="name"]', 'Test Customer');
   await fill('.enquiry-form input[name="phone"]', '8608676362');
@@ -152,11 +185,11 @@ try {
   await clickSelector('button[aria-label="Search"]');
   await waitFor(() => hasText('Search clothing'), 'search panel');
   await fill('input[name="search"]', 'hoodie');
-  await waitFor(() => evaluate('document.querySelectorAll(".panel-item").length === 1'), 'search filtering');
+  await waitFor(() => evaluate('document.querySelectorAll(".panel-item").length === 2'), 'search filtering');
   await clickSelector('button[aria-label="Close panel"]');
 
-  await clickSelector('a[href="/products/red-hoodie"]');
-  await waitFor(() => evaluate('location.pathname === "/products/red-hoodie" && !!document.querySelector("#size-guide")'), 'product page');
+  await clickSelector('a[href="/products/grey-hoodie"]');
+  await waitFor(() => evaluate('location.pathname === "/products/grey-hoodie" && !!document.querySelector("#size-guide")'), 'product page');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'product mobile overflow');
   await click('Bulk orders');
   await waitFor(() => hasText('Bulk order request'), 'bulk order drawer');
@@ -175,7 +208,7 @@ try {
   await waitFor(() => hasText('Bulk request received'), 'bulk request confirmation');
   const bulkLines = (await readFile(path.join(temp, 'data', 'bulk-orders.jsonl'), 'utf8')).trim().split('\n');
   assert.equal(bulkLines.length, 1, 'one bulk request saved');
-  assert.equal(JSON.parse(bulkLines[0]).productId, 'red-hoodie', 'bulk request product');
+  assert.equal(JSON.parse(bulkLines[0]).productId, 'grey-hoodie', 'bulk request product');
   await clickSelector('button[aria-label="Close panel"]');
   await fill('#body-measurement', '98');
   await click('Calculate size');
@@ -208,7 +241,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'desktop overflow');
   await clickSelector('.related-products .photo-link');
-  await waitFor(() => evaluate('location.pathname !== "/products/red-hoodie" && !!document.querySelector(".detail-purchase h1")'), 'related product');
+  await waitFor(() => evaluate('location.pathname !== "/products/grey-hoodie" && !!document.querySelector(".detail-purchase h1")'), 'related product');
   assert.deepEqual(exceptions, [], 'browser runtime exceptions');
   assert.deepEqual(failedResponses, [], 'failed browser responses');
   const invalid = await fetch(base + '/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
