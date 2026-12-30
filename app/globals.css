@@ -709,3 +709,23 @@ button.round-button:hover, .category-card:hover .round-button { background: var(
   .enquiry-section { padding-block: 20px; }
   .enquiry-form { grid-template-columns: 1fr; gap: 10px; }
 }
+
+.nav-actions .header-search, .nav-actions .bag-action {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.nav-actions .header-search svg, .nav-actions .bag-action svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.nav-actions .header-search:focus-visible, .nav-actions .bag-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

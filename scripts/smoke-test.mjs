@@ -129,6 +129,7 @@ try {
   }
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'mobile overflow');
   await waitFor(() => evaluate('!!document.querySelector(".tarrow .stage.ready")'), 'Tarrow images');
+  assert.equal(await evaluate('!document.querySelector(".tarrow .stage header, .tarrow .stage h1, .tarrow .stage .tool")'), true, 'clean apparel stage');
   for (const width of [320, 390, 768, 1024, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false });
     await sleep(200);

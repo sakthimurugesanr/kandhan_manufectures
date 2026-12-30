@@ -754,10 +754,9 @@ function createEngine(dom: EngineElements, cb: EngineCallbacks) {
 /* ---------- component ---------- */
 
 export default function Tarrow() {
-  const { bag, setPanel, requestStyle } = useStore();
+  const { requestStyle } = useStore();
   const [front, setFront] = useState(0);
   const [shown, setShown] = useState({ look: 0 }); // an object, so every swap re-renders
-  const bagCount = Object.values(bag).reduce((sum, quantity) => sum + quantity, 0);
   const [announcement, setAnnouncement] = useState('');
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -810,35 +809,9 @@ export default function Tarrow() {
   return (
     <div className="tarrow" ref={rootRef}>
       <div className="app">
-        <section className="stage" ref={stageRef} aria-label="Work ’26 looks">
+        <section className="stage" ref={stageRef} aria-label="Apparel looks">
           <div className="plate" style={{ backgroundImage: `url("${IMG.plate}")` }} aria-hidden="true" />
-          <header className="top">
-            <div className="brand reveal" aria-label="TARROW">TARROW</div>
-            <div className="tools">
-              <button className="tool" type="button" aria-label="Search" onClick={() => setPanel('search')}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <circle cx="10.3" cy="10.3" r="7.6" />
-                  <path d="m16 16 6 6" />
-                </svg>
-              </button>
-              <button className="tool" type="button" aria-label={`Bag, ${bagCount} item${bagCount === 1 ? '' : 's'}`} onClick={() => setPanel('bag')}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4.5 7.5h15l1.3 15H3.2z" />
-                  <path d="M8 10V5.8a4 4 0 0 1 8 0V10" />
-                </svg>
-                <span className="bag-count" hidden={bagCount === 0}>{bagCount}</span>
-              </button>
-            </div>
-          </header>
-
-          <div className="intro" ref={introRef}>
-            <h1 className="title">
-              <span className="line"><span className="reveal">Work <em>’26</em> Men</span></span>
-            </h1>
-            <p className="sub">
-              <span className="line"><span className="reveal">Six looks, made for the job</span></span>
-            </p>
-          </div>
+          <div className="intro" ref={introRef} aria-hidden="true" />
 
           <div className="looks" ref={looksRef} aria-hidden="true">
             {LOOKS.map(({ name, shadow: [centre, width] }) => (

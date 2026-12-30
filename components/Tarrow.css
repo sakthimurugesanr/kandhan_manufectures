@@ -126,6 +126,7 @@
 .tarrow .add { width: 44px; height: 44px; }
 .tarrow .tool:hover, .tarrow .add:hover { color: var(--brick); }
 .tarrow .title, .tarrow .sub { max-width: 100%; }
+.tarrow .pill { display: none; }
 
 @media (max-width: 900px) {
   .tarrow { --u: min(100vw / 760, 0.72px); --pad: clamp(16px, 3.5vw, 28px); }

@@ -46,9 +46,9 @@ export function Header() {
           <Link className={`nav-link ${anchor === '#request' ? 'active' : ''}`} href="/#request" onClick={() => setAnchor('#request')}>Enquire</Link>
         </nav>
         <div className="nav-actions">
-          <button className="icon-button" aria-label="Search" onClick={() => setPanel('search')}><FiSearch /></button>
+          <button type="button" className="icon-button header-search" aria-label="Search" onClick={() => setPanel('search')}><FiSearch aria-hidden="true" focusable="false" /></button>
           <button className="icon-button favorites-action" aria-label={`Favorites, ${favorites.length} items`} onClick={() => setPanel('favorites')}><FiHeart />{favorites.length > 0 && <span className="tiny-dot" />}</button>
-          <button className="icon-button bag-action" aria-label={`Shopping bag, ${count} items`} onClick={() => setPanel('bag')}><FiShoppingBag />{count > 0 && <span className="tiny-dot" />}</button>
+          <button type="button" className="icon-button bag-action" aria-label={`Shopping bag, ${count} items`} onClick={() => setPanel('bag')}><FiShoppingBag aria-hidden="true" focusable="false" />{count > 0 && <span className="tiny-dot" />}</button>
         </div>
       </div>
     </header>
